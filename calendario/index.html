@@ -84,7 +84,7 @@ function desenha(){
  const vez=P.filter(p=>et(p)<4&&p.data).sort((a,b)=>(a.data<HJ)-(b.data<HJ)||a.data.localeCompare(b.data))[0]||P.find(p=>et(p)<4);
  const ir=P.find(p=>et(p)===4&&p.data);
  if(!A){A=hoje.getFullYear();M=hoje.getMonth()}
- const META=A===2026?3:8,n1=new Date(A,M,1),tot=new Date(A,M+1,0).getDate(),off=(n1.getDay()+6)%7,pre=iso(A,M,1).slice(0,7),doM=P.filter(p=>String(p.data||'').startsWith(pre)&&p.formato!=='Stories'),pr=doM.filter(p=>et(p)>3).length;
+ const META=A===2026?3:A===2027&&M<3?4:8,n1=new Date(A,M,1),tot=new Date(A,M+1,0).getDate(),off=(n1.getDay()+6)%7,pre=iso(A,M,1).slice(0,7),doM=P.filter(p=>String(p.data||'').startsWith(pre)&&p.formato!=='Stories'),pr=doM.filter(p=>et(p)>3).length;
  const nm=n1.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});$('mesn').textContent=nm[0].toUpperCase()+nm.slice(1);
  $('mr').textContent=`${doM.length} de ${META} posts do feed no calendário, ${pr} ${pr==1?'pronto':'prontos'}`;
  $('meta').innerHTML=Array.from({length:Math.max(META,doM.length)},(_,i)=>`<i class="${i<pr?'x':''}" ${i>=pr&&i<doM.length?'style="background:#fff"':''}></i>`).join('');
