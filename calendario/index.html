@@ -72,6 +72,7 @@ const foto=p=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(I[p.id
 const chama=async(m,c,d)=>{const r=await fetch(API+c,{method:m,headers:{Authorization:'Bearer '+chave,...(d?{'Content-Type':'application/json'}:{})},body:d?JSON.stringify(d):undefined});if(r.status===401||r.status===429){const e=new Error(r.status===429?'Muitas tentativas. Espera 10 minutos.':'Senha errada.');e.porta=1;throw e}if(!r.ok)throw new Error('erro '+r.status);return r.json()};
 async function puxa(){const d=await chama('GET','/tudo'),por=(l,f)=>Object.fromEntries(l.map(x=>[x.id,f(x)]));V=d.v;P=d.pecas.sort((a,b)=>String(a.data).localeCompare(String(b.data))||(a.ordem||9)-(b.ordem||9));I=por(d.imagens,x=>x.src);N=por(d.meses,x=>x);MO=d.textos.find(t=>t.id==='momentos')||{};
  const v=d.textos.find(t=>t.id==='versao')?.v;if(v&&v!==VER&&!location.search.includes('v='+v))return location.replace('?v='+v);
+ if(location.search)history.replaceState(null,'',location.pathname);
  if(!A){const i=P.filter(p=>et(p)<5&&p.data).map(p=>p.data).sort()[0]||HJ;[A,M]=(i>HJ?i:HJ).split('-').map(Number);M--}desenha()}
 function diz(t,volta){clearTimeout(tm);$('av').innerHTML=`<span>${esc(t)}</span>`;if(volta){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{$('av').textContent='';volta()};$('av').append(b)}tm=setTimeout(()=>$('av').textContent='',volta?9000:3500)}
 async function grava(f,ok,volta){try{await f();await puxa();if(ok)diz(ok,volta)}catch(e){diz('Não salvou. Tenta de novo.')}}
