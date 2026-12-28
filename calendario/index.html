@@ -51,7 +51,7 @@ aside>.seg{border-radius:99px;padding:4px;background:#161618;flex:none}aside>.se
 /* prévia do dia: todas as artes, no mouse em cima; na ficha, no toque */
 #pre{position:fixed;z-index:15;pointer-events:none;background:#2b2b2e;border-radius:14px;padding:12px;display:grid;gap:14px;box-shadow:0 18px 50px #000c;width:max-content;max-width:calc(100vw - 24px)}#pre p{font-size:14px;color:var(--s);margin-bottom:8px}
 .fx{display:grid;gap:6px;grid-template-columns:repeat(var(--col),var(--lw))}.fx i{position:relative;aspect-ratio:var(--ar);border-radius:6px;background:var(--src) 0 0/calc(var(--n)*100%) 100%}.fx video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px}.fx .v:after{content:"";position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 6l6 4-6 4z' fill='%230E0E0F'/%3E%3C/svg%3E")}
-#pre .gu{width:380px;max-width:calc(100vw - 48px)}.gu{display:grid;gap:10px;margin:0}.gu dt{font-size:14px;color:var(--s)}.gu dd{margin:1px 0 0;font-size:15px;line-height:1.45;color:#fff;text-wrap:pretty}#f-gu{background:var(--p);border-radius:12px;padding:14px 16px}
+#pre .gu{width:380px;max-width:calc(100vw - 48px)}.gu{display:grid;gap:10px;margin:0}.gu dt{font-size:14px;color:var(--s)}.gu dd{margin:1px 0 0;font-size:15px;line-height:1.45;color:#fff;text-wrap:pretty}.gu ol{list-style:none;counter-reset:n;margin:4px 0 8px;padding:0;display:grid;gap:4px}.gu li{counter-increment:n;display:grid;grid-template-columns:22px minmax(0,1fr);line-height:1.35}.gu li:before{content:counter(n);color:var(--l);font-weight:600}#f-gu{background:var(--p);border-radius:12px;padding:14px 16px}
 #f-pre{overflow-x:auto;padding-bottom:4px}
 /* janelas */
 dialog{background:var(--g);color:#fff;border:0;border-radius:16px;padding:20px;width:min(560px,calc(100vw - 24px));max-height:96dvh;overflow:auto}dialog::backdrop{background:#000b}dialog h2{font-size:22px;letter-spacing:-.02em}
@@ -84,7 +84,7 @@ form{display:grid;gap:12px}form label{display:grid;gap:4px;font-size:14px;color:
 <div id="dica" hidden></div><div id="pre" aria-hidden="true" hidden></div>
 <div id="av" role="status"></div>
 <script>{
-const VER='8',API='https://revel-calendario.servidor-chaves.workers.dev',K='revel-calendario',$=i=>document.getElementById(i),Q=s=>document.querySelectorAll(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const VER='9',API='https://revel-calendario.servidor-chaves.workers.dev',K='revel-calendario',$=i=>document.getElementById(i),Q=s=>document.querySelectorAll(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let chave='';try{chave=localStorage.getItem(K)||''}catch{}
 let V=0,P=[],N={},I={},TI={},CL={},MO={},IG={},pn='agora',volta0=null,A=0,M=0,vista='mes',nova=null,ed=null,conf=0,tm,dr=null;
 const SIT=['a fazer','falta texto','falta arte','falta revisão','pronto','no ar'],PROX=['Marcar ideia pronta','Marcar texto pronto','Marcar arte pronta','Marcar revisão pronta'],VAGAS=['Atrair','Atrair','Confiança','Vender'];
@@ -95,7 +95,7 @@ const foto=p=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(I[p.id
 const UR={},clipe=(id,i)=>{const k='clipe-'+id+'-'+i,b=CL[k];if(!b)return'';if(UR[k]?.b!==b){if(UR[k])URL.revokeObjectURL(UR[k].u);try{UR[k]={b,u:URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'video/mp4'}))}}catch{return''}}return UR[k].u};
 const toca=e=>e.querySelectorAll('video').forEach(v=>{v.muted=true;if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{})});
 // guia = explicação da peça que ainda vai ser feita; sem guia, vale a anotação
-const guia=(p,so)=>{const g=Array.isArray(p.guia)&&p.guia.length?p.guia:!so&&p.nota?[{t:'Ideia',x:p.nota}]:[];return g.length?`<dl class="gu">${g.map(x=>`<div><dt>${esc(x.t)}</dt><dd>${esc(x.x)}</dd></div>`).join('')}</dl>`:''};
+const guia=(p,so)=>{const g=Array.isArray(p.guia)&&p.guia.length?p.guia:!so&&p.nota?[{t:'Ideia',x:p.nota}]:[];return g.length?`<dl class="gu">${g.map(x=>`<div><dt>${esc(x.t)}</dt><dd>${Array.isArray(x.l)?`<ol>${x.l.map(y=>`<li>${esc(y)}</li>`).join('')}</ol>`:''}${esc(x.x)}</dd></div>`).join('')}</dl>`:''};
 // tira = todas as artes da peça lado a lado numa imagem só (painel/previa.py)
 const tira=(p,fila)=>{const t=TI['tira-'+p.id],n=t?Math.max(1,Math.min(10,+t.n||1)):1,s=t&&/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(t.src)?t.src:foto(p);if(!s)return'';const ar=+t?.ar||.8,col=!fila&&ar>.7&&n>4?Math.ceil(n/2):n;return `<div class="fx" style="--src:url(${s});--n:${n};--ar:${ar};--col:${col};--lw:${n===1&&t?220:ar>.7?150:124}px">${Array.from({length:n},(_,i)=>{const v=t?.video?.includes(i),u=v?clipe(p.id,i):'';return `<i class="${v&&!u?'v':''}" style="background-position-x:${n>1?i/(n-1)*100:0}%">${u?`<video src="${u}" muted loop playsinline></video>`:''}</i>`}).join('')}</div>`};
 const chama=async(m,c,d)=>{const r=await fetch(API+c,{method:m,headers:{Authorization:'Bearer '+chave,...(d?{'Content-Type':'application/json'}:{})},body:d?JSON.stringify(d):undefined});if(r.status===401||r.status===429){const e=new Error(r.status===429?'Muitas tentativas. Espera 10 minutos.':'Senha errada.');e.porta=1;throw e}if(!r.ok)throw new Error('erro '+r.status);return r.json()};
